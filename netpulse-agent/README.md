@@ -29,11 +29,11 @@ sudo python agent.py  # Requires root for network scanning
 
 ## Environment Variables
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `AGENT_KEY` | Your agent authentication key (required) | - |
-| `CLOUD_API_URL` | NetPulse Cloud API URL | `http://localhost:8000` |
-| `SCAN_INTERVAL` | Time between scans in seconds | `300` (5 min) |
+| Variable        | Description                              | Default                 |
+| --------------- | ---------------------------------------- | ----------------------- |
+| `AGENT_KEY`     | Your agent authentication key (required) | -                       |
+| `CLOUD_API_URL` | NetPulse Cloud API URL                   | `http://localhost:8000` |
+| `SCAN_INTERVAL` | Time between scans in seconds            | `300` (5 min)           |
 
 ## What It Does
 
@@ -53,6 +53,7 @@ sudo python agent.py  # Requires root for network scanning
 ## Troubleshooting
 
 **Permission denied errors:**
+
 ```bash
 # Linux/Mac
 sudo python agent.py
@@ -62,6 +63,7 @@ docker run --privileged --network host netpulse-agent
 ```
 
 **Can't connect to cloud:**
+
 - Agent runs in offline mode automatically
 - Data stored locally in `agent_data.db`
 - Will retry cloud connection on next scan
@@ -69,6 +71,7 @@ docker run --privileged --network host netpulse-agent
 ## Advanced Usage
 
 **Custom scan interval (every 1 minute):**
+
 ```bash
 docker run --network host \
   -e AGENT_KEY=xxx \
@@ -77,6 +80,7 @@ docker run --network host \
 ```
 
 **Run in background:**
+
 ```bash
 docker run -d --restart unless-stopped \
   --network host \

@@ -5,8 +5,8 @@ import {
   SpeedTestResult,
 } from "../types";
 
-// Backend API URL
-const API_BASE_URL = "http://localhost:8001";
+// Backend API URL - uses environment variable in production, localhost in dev
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8001";
 
 /**
  * Fetch all devices from the backend API

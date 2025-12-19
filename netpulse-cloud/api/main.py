@@ -41,10 +41,13 @@ networks_db = {}
 device_snapshots = []
 
 # Pydantic Models
+
+
 class AgentRegistration(BaseModel):
     hostname: str
     network_name: str
     agent_version: str
+
 
 class DeviceReport(BaseModel):
     ip: str
@@ -56,12 +59,14 @@ class DeviceReport(BaseModel):
     device_type: Optional[str] = None
     device_icon: Optional[str] = None
 
+
 class NetworkMetrics(BaseModel):
     total_devices: int
     online_devices: int
     offline_devices: int
     avg_latency: float
     timestamp: str
+
 
 class AgentReport(BaseModel):
     agentId: str
@@ -70,29 +75,36 @@ class AgentReport(BaseModel):
     metrics: NetworkMetrics
     timestamp: str
 
+
 class User(BaseModel):
     email: str
     name: str
 
 # Authentication dependency
+
+
 async def verify_agent_key(authorization: str = Header(None)):
     """Verify agent API key from Authorization header"""
     if not authorization:
-        raise HTTPException(status_code=401, detail="Missing authorization header")
-    
+        raise HTTPException(
+            status_code=401, detail="Missing authorization header")
+
     if not authorization.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Invalid authorization format")
-    
+        raise HTTPException(
+            status_code=401, detail="Invalid authorization format")
+
     agent_key = authorization.replace("Bearer ", "")
-    
+
     # In production, verify against database
     # For now, accept any non-empty key
     if len(agent_key) < 8:
         raise HTTPException(status_code=401, detail="Invalid agent key")
-    
+
     return agent_key
 
 # Root endpoint
+
+
 @app.get("/")
 async def root():
     return {
@@ -108,6 +120,8 @@ async def root():
     }
 
 # Agent Endpoints
+
+
 @app.post("/api/agent/register")
 async def register_agent(
     registration: AgentRegistration,
@@ -118,7 +132,7 @@ async def register_agent(
     Returns agent ID for future communications
     """
     agent_id = secrets.token_urlsafe(16)
-    
+
     agents_db[agent_id] = {
         "agent_id": agent_id,
         "agent_key": agent_key,
@@ -128,13 +142,15 @@ async def register_agent(
         "registered_at": datetime.now().isoformat(),
         "last_seen": datetime.now().isoformat()
     }
-    
-    logger.info(f"✓ Agent registered: {agent_id} - {registration.network_name}")
-    
+
+    logger.info(
+        f"✓ Agent registered: {agent_id} - {registration.network_name}")
+
     return {
         "agentId": agent_id,
         "message": "Agent registered successfully"
     }
+
 
 @app.post("/api/agent/report")
 async def receive_agent_report(
@@ -147,7 +163,7 @@ async def receive_agent_report(
     """
     # Store network state
     network_id = report.agentId
-    
+
     networks_db[network_id] = {
         "network_id": network_id,
         "network_name": report.networkName,
@@ -155,7 +171,7 @@ async def receive_agent_report(
         "metrics": report.metrics.dict(),
         "last_update": report.timestamp
     }
-    
+
     # Store snapshot for history
     device_snapshots.append({
         "network_id": network_id,
@@ -163,15 +179,18 @@ async def receive_agent_report(
         "devices": [d.dict() for d in report.devices],
         "metrics": report.metrics.dict()
     })
-    
-    logger.info(f"✓ Report received from {network_id}: {report.metrics.total_devices} devices")
-    
+
+    logger.info(
+        f"✓ Report received from {network_id}: {report.metrics.total_devices} devices")
+
     return {
         "status": "success",
         "message": f"Received data for {len(report.devices)} devices"
     }
 
 # Dashboard Endpoints (for web UI)
+
+
 @app.get("/api/networks")
 async def list_networks():
     """
@@ -183,6 +202,7 @@ async def list_networks():
         "total": len(networks_db)
     }
 
+
 @app.get("/api/networks/{network_id}/devices")
 async def get_network_devices(network_id: str):
     """
@@ -190,9 +210,9 @@ async def get_network_devices(network_id: str):
     """
     if network_id not in networks_db:
         raise HTTPException(status_code=404, detail="Network not found")
-    
+
     network = networks_db[network_id]
-    
+
     return {
         "network_id": network_id,
         "network_name": network["network_name"],
@@ -200,6 +220,7 @@ async def get_network_devices(network_id: str):
         "metrics": network["metrics"],
         "last_update": network["last_update"]
     }
+
 
 @app.get("/api/networks/{network_id}/history")
 async def get_network_history(network_id: str, limit: int = 20):
@@ -209,14 +230,14 @@ async def get_network_history(network_id: str, limit: int = 20):
     """
     # Filter snapshots for this network
     network_snapshots = [
-        s for s in device_snapshots 
+        s for s in device_snapshots
         if s["network_id"] == network_id
     ]
-    
+
     # Sort by timestamp (newest first) and limit
     network_snapshots.sort(key=lambda x: x["timestamp"], reverse=True)
     network_snapshots = network_snapshots[:limit]
-    
+
     return {
         "network_id": network_id,
         "snapshots": network_snapshots,
@@ -224,6 +245,8 @@ async def get_network_history(network_id: str, limit: int = 20):
     }
 
 # Health check
+
+
 @app.get("/health")
 async def health_check():
     return {

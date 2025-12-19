@@ -14,7 +14,7 @@ netpulse-pro/
 ├── netpulse-cloud/          ← Deployed to internet
 │   ├── api/                 (FastAPI backend)
 │   │   ├── main.py          (Multi-tenant API)
-│   │   ├── Dockerfile       
+│   │   ├── Dockerfile
 │   │   └── fly.toml         (Fly.io config)
 │   │
 │   └── frontend/            (React dashboard)
@@ -85,6 +85,7 @@ const API_BASE_URL = "https://netpulse-api.fly.dev";
 ```
 
 Then redeploy:
+
 ```bash
 vercel --prod
 ```
@@ -139,7 +140,7 @@ CREATE TABLE users (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Agents table  
+-- Agents table
 CREATE TABLE agents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID REFERENCES users(id),
@@ -182,6 +183,7 @@ docker push yourusername/netpulse-agent:latest
 ```
 
 Now users can run:
+
 ```bash
 docker run --network host \
   -e AGENT_KEY=their-key \
