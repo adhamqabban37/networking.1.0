@@ -1,0 +1,5 @@
+{
+  "name": "NetPulse Pro: Enterprise Network Health & Monitoring",
+  "description": "A professional-grade network monitoring dashboard featuring device discovery simulation, real-time latency tracking, and AI-powered security analysis via Gemini.",
+  "requestFramePermissions": []
+}
