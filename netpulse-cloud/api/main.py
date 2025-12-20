@@ -27,7 +27,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:3000",
         "http://localhost:3001",
-        "https://netpulsepro.vercel.app",  # Your Vercel domain
+        "https://npluspro.vercel.app",
         "https://*.vercel.app"
     ],
     allow_credentials=True,
